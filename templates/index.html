@@ -177,11 +177,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
-            <div class="relative pt-[56.25%]">
+            <div class="relative pt-[56.25%] bg-slate-900 rounded-lg overflow-hidden">
                 <video id="techVideo" class="absolute top-0 left-0 w-full h-full rounded-lg" controls autoplay>
                     <source src="/static/microwave_data_generation.mp4" type="video/mp4">
                     Your browser does not support the video tag.
                 </video>
+                <canvas id="techVideoCanvas" class="absolute top-0 left-0 w-full pointer-events-none rounded-t-lg" style="height: calc(100% - 48px);"></canvas>
             </div>
         </div>
     </div>
@@ -233,9 +234,212 @@
         // Close modals when clicking outside
         document.getElementById('videoModal').addEventListener('click', function(e) {
             if (e.target === this) {
-                hideVideo();
+                closeVideoModal();
             }
         });
+
+        // Synchronized MWS Visualization Canvas over the narration audio/video track
+        (function initTechVideoAnimation() {
+            const video = document.getElementById('techVideo');
+            const canvas = document.getElementById('techVideoCanvas');
+            if (!video || !canvas) return;
+            const ctx = canvas.getContext('2d');
+            let rafId = null;
+
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    const dpr = window.devicePixelRatio || 1;
+                    canvas.width = Math.round(rect.width * dpr);
+                    canvas.height = Math.round(rect.height * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+            }
+
+            function drawScene(t) {
+                const w = canvas.clientWidth;
+                const h = canvas.clientHeight;
+                if (!w || !h) return;
+
+                // Background
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#1e293b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Subtle grid
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+                for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+                // Determine chapter (0..45s)
+                let stage = 0;
+                let title = '1. Real-Time Microwave Sensing Setup';
+                let subtitle = 'Conveyor moves food jars under an array of microwave antennas';
+                if (t >= 10 && t < 20) {
+                    stage = 1;
+                    title = '2. Microwave Scattering & Contaminants';
+                    subtitle = 'Signals scatter differently for clean jars vs. plastic, glass, or metal';
+                } else if (t >= 20 && t < 30) {
+                    stage = 2;
+                    title = '3. Vector Network Analyzer & S-Matrix';
+                    subtitle = 'VNA records S11 / S21 parameters into a 30-feature S-matrix';
+                } else if (t >= 30) {
+                    stage = 3;
+                    title = '4. ML Preprocessing & Contaminant Detection';
+                    subtitle = 'Data is scaled & classified for fast, non-invasive food safety';
+                }
+
+                // Header bar
+                ctx.fillStyle = '#2dd4bf';
+                ctx.font = 'bold 20px system-ui, sans-serif';
+                ctx.fillText(title, 28, 38);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '14px system-ui, sans-serif';
+                ctx.fillText(subtitle, 28, 62);
+
+                const cy = h * 0.56;
+
+                if (stage === 0 || stage === 1) {
+                    // Antenna array
+                    const antCount = 4;
+                    const startX = w * 0.28;
+                    const gap = (w * 0.44) / (antCount - 1);
+                    for (let i = 0; i < antCount; i++) {
+                        const ax = startX + i * gap;
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillRect(ax - 14, 90, 28, 22);
+                        ctx.fillStyle = '#0ea5e9';
+                        ctx.beginPath();
+                        ctx.moveTo(ax - 18, 112); ctx.lineTo(ax + 18, 112); ctx.lineTo(ax, 130); ctx.closePath(); ctx.fill();
+
+                        // Microwave waves
+                        for (let r = 0; r < 3; r++) {
+                            const phase = ((t * 2.2 + r * 0.33 + i * 0.15) % 1);
+                            const wy = 132 + phase * (cy - 140);
+                            ctx.strokeStyle = stage === 1 && i === 2
+                                ? `rgba(248, 113, 113, ${1 - phase})`
+                                : `rgba(45, 212, 191, ${1 - phase})`;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.arc(ax, wy, 14 + phase * 18, 0.2 * Math.PI, 0.8 * Math.PI);
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Conveyor belt
+                    ctx.fillStyle = '#334155';
+                    ctx.fillRect(w * 0.08, cy + 48, w * 0.84, 18);
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(w * 0.08, cy + 48, w * 0.84, 18);
+
+                    // Moving food jars
+                    const jarColors = ['#22c55e', '#22c55e', '#ef4444', '#22c55e'];
+                    const jarLabels = ['Clean', 'Clean', stage === 1 ? 'Metal/Glass' : 'Sample', 'Clean'];
+                    for (let j = 0; j < 4; j++) {
+                        const jx = ((w * 0.14 + j * (w * 0.21) + t * 28) % (w * 0.78)) + w * 0.08;
+                        ctx.fillStyle = 'rgba(226, 232, 240, 0.18)';
+                        ctx.strokeStyle = jarColors[j];
+                        ctx.lineWidth = 2.5;
+                        ctx.fillRect(jx - 22, cy - 16, 44, 62);
+                        ctx.strokeRect(jx - 22, cy - 16, 44, 62);
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.fillRect(jx - 18, cy - 24, 36, 8);
+                        ctx.fillStyle = jarColors[j];
+                        ctx.font = 'bold 11px system-ui, sans-serif';
+                        ctx.fillText(jarLabels[j], jx - 20, cy + 84);
+                    }
+                } else if (stage === 2) {
+                    // VNA waveform
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(32, 95, w * 0.48, h - 135);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '12px system-ui, sans-serif';
+                    ctx.fillText('VNA S-Parameter Spectrum (GHz)', 44, 115);
+
+                    ctx.strokeStyle = '#2dd4bf';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    for (let x = 0; x <= w * 0.44; x += 4) {
+                        const px = 44 + x;
+                        const norm = x / (w * 0.44);
+                        const yVal = Math.sin(norm * 14 + t * 3) * 28 + Math.cos(norm * 6 - t * 2) * 14;
+                        const py = cy + yVal;
+                        if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // S-Matrix grid
+                    const mx = w * 0.58;
+                    const my = 105;
+                    const cell = Math.min(34, (w * 0.34) / 6);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = 'bold 13px system-ui, sans-serif';
+                    ctx.fillText('Generated S-Matrix Features (30 cols)', mx, my - 10);
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 6; c++) {
+                            const val = 0.5 + 0.5 * Math.sin(t * 2 + r * 0.9 + c * 0.7);
+                            ctx.fillStyle = `rgba(45, 212, 191, ${0.2 + val * 0.75})`;
+                            ctx.fillRect(mx + c * (cell + 4), my + 8 + r * (cell + 4), cell, cell);
+                        }
+                    }
+                } else {
+                    // ML Pipeline boxes
+                    const boxes = [
+                        { label: 'S-Matrix\n(30 Features)', color: '#38bdf8' },
+                        { label: 'StandardScaler\n& Augmentation', color: '#818cf8' },
+                        { label: 'Neural Net /\nEnsemble Model', color: '#2dd4bf' },
+                        { label: 'Contaminant\nPrediction', color: '#22c55e' }
+                    ];
+                    const bw = Math.min(130, (w - 140) / 4);
+                    const bh = 78;
+                    const gap = (w - 80 - bw * 4) / 3;
+                    boxes.forEach((b, idx) => {
+                        const bx = 40 + idx * (bw + gap);
+                        const by = cy - bh / 2;
+                        const active = Math.floor((t - 30) * 1.5) % 4 === idx;
+                        ctx.fillStyle = active ? 'rgba(45, 212, 191, 0.2)' : 'rgba(30, 41, 59, 0.9)';
+                        ctx.strokeStyle = b.color;
+                        ctx.lineWidth = active ? 3 : 2;
+                        ctx.fillRect(bx, by, bw, bh);
+                        ctx.strokeRect(bx, by, bw, bh);
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = 'bold 12px system-ui, sans-serif';
+                        b.label.split('\n').forEach((line, li) => {
+                            ctx.fillText(line, bx + 10, by + 32 + li * 18);
+                        });
+                        if (idx < boxes.length - 1) {
+                            ctx.strokeStyle = '#64748b';
+                            ctx.beginPath();
+                            ctx.moveTo(bx + bw + 4, cy);
+                            ctx.lineTo(bx + bw + gap - 4, cy);
+                            ctx.stroke();
+                        }
+                    });
+                }
+            }
+
+            function loop() {
+                resizeCanvas();
+                drawScene(video.currentTime || 0);
+                if (!video.paused && !video.ended) {
+                    rafId = requestAnimationFrame(loop);
+                } else {
+                    rafId = null;
+                }
+            }
+
+            video.addEventListener('play', () => { if (!rafId) loop(); });
+            video.addEventListener('seeked', () => { resizeCanvas(); drawScene(video.currentTime || 0); });
+            video.addEventListener('loadedmetadata', () => { resizeCanvas(); drawScene(0); });
+            window.addEventListener('resize', () => { resizeCanvas(); drawScene(video.currentTime || 0); });
+            resizeCanvas();
+            drawScene(0);
+        })();
 
         document.getElementById('flowDiagramModal').addEventListener('click', function(e) {
             if (e.target === this) {
