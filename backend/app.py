@@ -16,8 +16,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(BASE_DIR)
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:5000').rstrip('/')
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000').rstrip('/')
+BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:5000').strip().rstrip('/')
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000').strip().rstrip('/')
 PORT = int(os.getenv('PORT', 5000))
 
 SUPABASE_URL = os.getenv('SUPABASE_URL', '')
