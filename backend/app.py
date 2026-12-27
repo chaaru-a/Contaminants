@@ -1,29 +1,30 @@
 from flask import Flask, request, jsonify, Response
 from flask_cors import CORS
 from dotenv import load_dotenv
-import os
-import io
 import csv
+import html
+import io
+import json
+import os
 import uuid
 import zipfile
-import joblib
 import numpy as np
-import pandas as pd
+import openpyxl
 
 # Load backend-specific environment variables
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(BASE_DIR)
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:5000')
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000')
+BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:5000').rstrip('/')
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000').rstrip('/')
 PORT = int(os.getenv('PORT', 5000))
 
 SUPABASE_URL = os.getenv('SUPABASE_URL', '')
 SUPABASE_KEY = os.getenv('SUPABASE_KEY', '')
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": [FRONTEND_URL, "http://127.0.0.1:3000"]}})
+CORS(app)
 
 # Initialize optional Supabase client
 supabase_client = None
@@ -40,30 +41,89 @@ if (
     except Exception as e:
         print(f"Warning: Could not initialize Supabase client: {e}")
 
-# Load model and scaler once at startup
-MODEL_PATH = os.path.join(PROJECT_ROOT, 'fdmws_model.h5')
-SCALER_PATH = os.path.join(PROJECT_ROOT, 'scaler.pkl')
-UPLOADS_DIR = os.path.join(PROJECT_ROOT, 'uploads')
+# Load lightweight NumPy model weights and scaler parameters (Vercel-compatible)
+WEIGHTS_PATH = os.path.join(BASE_DIR, 'model_weights.npz')
+if not os.path.exists(WEIGHTS_PATH):
+    WEIGHTS_PATH = os.path.join(PROJECT_ROOT, 'model_weights.npz')
+
+UPLOADS_DIR = '/tmp/uploads' if os.environ.get('VERCEL') else os.path.join(PROJECT_ROOT, 'uploads')
 
 try:
-    from tensorflow.keras.models import load_model
-    model = load_model(MODEL_PATH)
-    print("Model loaded successfully")
-    scaler = joblib.load(SCALER_PATH)
-    print("Scaler loaded successfully")
+    _npz = np.load(WEIGHTS_PATH)
+    _meta = json.loads(str(_npz['meta_json']))
+    model_weights = {k: _npz[k] for k in _npz.files}
+    print("Model weights & scaler loaded successfully")
 except Exception as e:
-    print(f"Error loading model or scaler: {e}")
-    model = None
-    scaler = None
+    print(f"Error loading model weights: {e}")
+    model_weights = None
+    _meta = None
 
 
-def read_input_file(filepath):
+def predict_with_numpy(X_user):
+    """Run StandardScaler + MLP forward pass using pure NumPy."""
+    x = (X_user - model_weights['scaler_mean']) / model_weights['scaler_scale']
+    for layer in _meta:
+        idx = layer['idx']
+        ltype = layer['type']
+        if ltype == 'Dense':
+            x = x @ model_weights[f'l{idx}_W'] + model_weights[f'l{idx}_b']
+            if layer['activation'] == 'sigmoid':
+                x = 1.0 / (1.0 + np.exp(-np.clip(x, -88.0, 88.0)))
+            elif layer['activation'] == 'relu':
+                x = np.maximum(0.0, x)
+        elif ltype == 'BatchNormalization':
+            x = (
+                model_weights[f'l{idx}_gamma']
+                * (x - model_weights[f'l{idx}_mean'])
+                / np.sqrt(model_weights[f'l{idx}_var'] + layer['epsilon'])
+                + model_weights[f'l{idx}_beta']
+            )
+        elif ltype == 'PReLU':
+            alpha = model_weights[f'l{idx}_alpha']
+            x = np.where(x >= 0.0, x, alpha * x)
+    return x
+
+
+def read_input_rows(filepath):
+    """Read CSV or XLSX into a list of numeric rows (excluding header)."""
     if filepath.endswith('.csv'):
-        return pd.read_csv(filepath)
+        with open(filepath, 'r', encoding='utf-8-sig', newline='') as f:
+            rows = list(csv.reader(f))
+        if len(rows) < 2:
+            return []
+        data_rows = rows[1:]
     elif filepath.endswith('.xlsx'):
-        return pd.read_excel(filepath, header=0)
+        wb = openpyxl.load_workbook(filepath, read_only=True, data_only=True)
+        ws = wb.active
+        all_rows = [list(r) for r in ws.iter_rows(values_only=True)]
+        wb.close()
+        if len(all_rows) < 2:
+            return []
+        data_rows = all_rows[1:]
     else:
         raise ValueError("Unsupported file format")
+
+    cleaned = []
+    for r in data_rows:
+        if any(v is None or str(v).strip() == '' for v in r):
+            raise ValueError("Input file contains missing values. Please clean it and try again.")
+        cleaned.append([float(v) for v in r])
+    return cleaned
+
+
+def build_html_table(headers, rows):
+    """Render an HTML table matching pandas.DataFrame.to_html styling."""
+    head_cells = ''.join(f'<th>{html.escape(str(h))}</th>' for h in headers)
+    body_rows = ''.join(
+        '<tr>' + ''.join(f'<td>{html.escape(str(cell))}</td>' for cell in row) + '</tr>'
+        for row in rows
+    )
+    return (
+        '<table border="1" class="dataframe table-auto w-full">'
+        f'<thead><tr style="text-align: right;">{head_cells}</tr></thead>'
+        f'<tbody>{body_rows}</tbody>'
+        '</table>'
+    )
 
 
 @app.route('/', methods=['GET'])
@@ -82,16 +142,16 @@ def health():
         'status': 'ok',
         'backend_url': BACKEND_URL,
         'frontend_url': FRONTEND_URL,
-        'model_loaded': model is not None,
-        'scaler_loaded': scaler is not None,
+        'model_loaded': model_weights is not None,
+        'scaler_loaded': model_weights is not None,
         'supabase_configured': supabase_client is not None,
     })
 
 
 @app.route('/api/predict', methods=['POST'])
 def predict():
-    if model is None or scaler is None:
-        return jsonify({'error': 'Model or scaler not loaded properly. Please check server logs.'}), 500
+    if model_weights is None:
+        return jsonify({'error': 'Model weights not loaded properly. Please check server logs.'}), 500
 
     if 'file' not in request.files:
         return jsonify({'error': 'No file provided.'}), 400
@@ -116,23 +176,19 @@ def predict():
         filepath = os.path.join(upload_folder, valid_files[0])
 
     try:
-        df = read_input_file(filepath)
+        rows = read_input_rows(filepath)
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
 
-    expected_features = 30
-    if df.shape[1] != expected_features:
-        return jsonify({'error': f'Expected {expected_features} features, but got {df.shape[1]} columns.'}), 400
-
-    if df.isnull().values.any():
-        return jsonify({'error': 'Input file contains missing values. Please clean it and try again.'}), 400
-
-    if df.shape[0] == 0:
+    if not rows:
         return jsonify({'error': 'The uploaded file contains no rows for prediction.'}), 400
 
-    X_user = df.values.astype(np.float32)
-    X_user_scaled = scaler.transform(X_user)
-    pred_prob = model.predict(X_user_scaled, verbose=0)
+    expected_features = 30
+    if len(rows[0]) != expected_features:
+        return jsonify({'error': f'Expected {expected_features} features, but got {len(rows[0])} columns.'}), 400
+
+    X_user = np.array(rows, dtype=np.float32)
+    pred_prob = predict_with_numpy(X_user)
 
     records = [
         {
@@ -144,22 +200,23 @@ def predict():
         for idx, p in enumerate(pred_prob)
     ]
 
-    result_df = pd.DataFrame(records)
     total_samples = len(pred_prob)
     contaminated = int(sum(p[0] > 0.5 for p in pred_prob))
     not_contaminated = total_samples - contaminated
 
-    summary_df = pd.DataFrame({
-        'Metric': ['Total Samples', 'Contaminated', 'Not Contaminated'],
-        'Value': [total_samples, contaminated, not_contaminated],
-    })
+    result_table = build_html_table(
+        ['Sample', 'Probability', 'Status', 'Confidence Level'],
+        [[r['Sample'], r['Probability'], r['Status'], r['Confidence Level']] for r in records],
+    )
+    summary_table = build_html_table(
+        ['Metric', 'Value'],
+        [
+            ['Total Samples', total_samples],
+            ['Contaminated', contaminated],
+            ['Not Contaminated', not_contaminated],
+        ],
+    )
 
-    tables_html = [
-        result_df.to_html(classes='table-auto w-full', index=False),
-        summary_df.to_html(classes='table-auto w-full', index=False),
-    ]
-
-    # Optionally persist prediction summary to Supabase
     if supabase_client is not None:
         try:
             supabase_client.table('predictions').insert({
@@ -181,7 +238,7 @@ def predict():
             'not_contaminated': not_contaminated,
         },
         'results': records,
-        'tables_html': tables_html,
+        'tables_html': [result_table, summary_table],
     })
 
 

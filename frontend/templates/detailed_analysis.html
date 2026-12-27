@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detailed Analysis - Contaminant Detection MWS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+        }
+        .model-card {
+            transition: all 0.3s ease;
+        }
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .scrollable-content {
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-microscope text-teal-300 text-2xl mr-2"></i>
+                    <span class="text-xl font-bold text-white">Contaminant Detection MWS</span>
+                </div>
+                <a href="/" class="text-white hover:text-teal-300">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">Model Performance Analysis</h1>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Comprehensive comparison of different machine learning models used in our contaminant detection system.
+            </p>
+        </div>
+
+        <div class="scrollable-content bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-lg">
+            <!-- Neural Network Model -->
+            <div class="model-card bg-white p-6 rounded-lg shadow-md mb-8 border-t-4 border-purple-500">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Neural Network</h2>
+                    <span class="text-xl font-bold text-purple-600">91.63% Accuracy</span>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    Our final model uses a deep neural network architecture with multiple hidden layers. It excels at capturing complex patterns in microwave signals and has shown superior performance in detecting contaminants.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="nn-cm" class="w-full h-96"></div>
+                    <div id="nn-roc" class="w-full h-96"></div>
+                </div>
+            </div>
+
+            <!-- XGBoost Model -->
+            <div class="model-card bg-white p-6 rounded-lg shadow-md mb-8 border-t-4 border-blue-500">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">XGBoost</h2>
+                    <span class="text-xl font-bold text-blue-600">90.75% Accuracy</span>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    XGBoost is a gradient boosting framework that uses decision trees. It's known for its speed and performance, making it a strong contender in our model selection process.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="xgb-cm" class="w-full h-96"></div>
+                    <div id="xgb-roc" class="w-full h-96"></div>
+                </div>
+            </div>
+
+            <!-- Stacking Classifier -->
+            <div class="model-card bg-white p-6 rounded-lg shadow-md mb-8 border-t-4 border-green-500">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Stacking Classifier</h2>
+                    <span class="text-xl font-bold text-green-600">90.54% Accuracy</span>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    A meta-classifier that combines predictions from multiple models to improve overall performance. It leverages the strengths of different algorithms to make more robust predictions.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="stack-cm" class="w-full h-96"></div>
+                    <div id="stack-roc" class="w-full h-96"></div>
+                </div>
+            </div>
+
+            <!-- Extra Tree Classifier -->
+            <div class="model-card bg-white p-6 rounded-lg shadow-md mb-8 border-t-4 border-yellow-500">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Extra Tree Classifier</h2>
+                    <span class="text-xl font-bold text-yellow-600">90.45% Accuracy</span>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    An ensemble method that builds multiple decision trees using random splits. It's particularly effective at handling high-dimensional data and reducing overfitting.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="etc-cm" class="w-full h-96"></div>
+                    <div id="etc-roc" class="w-full h-96"></div>
+                </div>
+            </div>
+
+            <!-- Random Forest -->
+            <div class="model-card bg-white p-6 rounded-lg shadow-md mb-8 border-t-4 border-red-500">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Random Forest</h2>
+                    <span class="text-xl font-bold text-red-600">89.42% Accuracy</span>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    A popular ensemble method that builds multiple decision trees and combines their predictions. It's robust against overfitting and works well with our microwave sensing data.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="rf-cm" class="w-full h-96"></div>
+                    <div id="rf-roc" class="w-full h-96"></div>
+                </div>
+            </div>
+
+            <!-- SVM -->
+            <div class="model-card bg-white p-6 rounded-lg shadow-md mb-8 border-t-4 border-indigo-500">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Support Vector Machine</h2>
+                    <span class="text-xl font-bold text-indigo-600">83.12% Accuracy</span>
+                </div>
+                <p class="text-gray-600 mb-4">
+                    A powerful linear model that finds the optimal hyperplane to separate contaminated and non-contaminated samples. While effective, it showed lower performance compared to ensemble methods.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="svm-cm" class="w-full h-96"></div>
+                    <div id="svm-roc" class="w-full h-96"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg shadow-lg mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <p class="text-center text-teal-100">© 2024 Contaminant Detection MWS System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Function to create confusion matrix plot
+        function createConfusionMatrix(elementId, data) {
+            // Create annotations for each cell
+            const annotations = [];
+            for (let i = 0; i < data.length; i++) {
+                for (let j = 0; j < data[i].length; j++) {
+                    annotations.push({
+                        x: j,
+                        y: i,
+                        text: data[i][j].toString(),
+                        font: {
+                            size: 14,
+                            color: 'white'
+                        },
+                        showarrow: false
+                    });
+                }
+            }
+
+            const trace = {
+                z: data,
+                type: 'heatmap',
+                colorscale: 'Viridis',
+                showscale: true,
+                text: data.map(row => row.map(cell => cell.toString())),
+                texttemplate: '%{text}',
+                textfont: {
+                    size: 14,
+                    color: 'white'
+                },
+                hoverongaps: false,
+                hovertemplate: 'Count: %{z}<extra></extra>'
+            };
+
+            const layout = {
+                title: {
+                    text: 'Confusion Matrix',
+                    y: 0.95,
+                    x: 0.5,
+                    xanchor: 'center',
+                    yanchor: 'top'
+                },
+                xaxis: { 
+                    title: {
+                        text: 'Predicted',
+                        standoff: 20,
+                        y: -0.2
+                    },
+                    ticktext: ['Positive (1)', 'Negative (0)'],
+                    tickvals: [0, 1],
+                    side: 'bottom',
+                    tickangle: 0,
+                    showgrid: false,
+                    zeroline: false
+                },
+                yaxis: { 
+                    title: {
+                        text: 'Actual',
+                        standoff: 20
+                    },
+                    ticktext: ['Positive (1)', 'Negative (0)'],
+                    tickvals: [0, 1],
+                    autorange: 'reversed',
+                    showgrid: false,
+                    zeroline: false
+                },
+                annotations: annotations,
+                margin: {
+                    l: 100,
+                    r: 50,
+                    t: 100,
+                    b: 100
+                },
+                showlegend: false,
+                dragmode: false
+            };
+
+            const config = {
+                displayModeBar: false,
+                staticPlot: false
+            };
+
+            Plotly.newPlot(elementId, [trace], layout, config);
+        }
+
+        // Function to create ROC curve plot
+        function createROCCurve(elementId, data) {
+            const trace = {
+                x: data.fpr,
+                y: data.tpr,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'ROC Curve',
+                line: {
+                    color: '#1f77b4',
+                    width: 2
+                },
+                hovertemplate: 'FPR: %{x:.3f}<br>TPR: %{y:.3f}<extra></extra>'
+            };
+
+            const diagonal = {
+                x: [0, 1],
+                y: [0, 1],
+                type: 'scatter',
+                mode: 'lines',
+                line: { 
+                    dash: 'dash',
+                    color: 'gray',
+                    width: 1
+                },
+                name: 'Random',
+                hovertemplate: 'FPR: %{x:.3f}<br>TPR: %{y:.3f}<extra></extra>'
+            };
+
+            const layout = {
+                title: {
+                    text: 'ROC Curve',
+                    y: 0.95,
+                    x: 0.5,
+                    xanchor: 'center',
+                    yanchor: 'top'
+                },
+                xaxis: { 
+                    title: {
+                        text: 'False Positive Rate',
+                        standoff: 20
+                    },
+                    range: [0, 1],
+                    showgrid: false,
+                    zeroline: false
+                },
+                yaxis: { 
+                    title: {
+                        text: 'True Positive Rate',
+                        standoff: 20
+                    },
+                    range: [0, 1],
+                    showgrid: false,
+                    zeroline: false
+                },
+                margin: {
+                    l: 100,
+                    r: 50,
+                    t: 100,
+                    b: 100
+                },
+                showlegend: false,
+                dragmode: false
+            };
+
+            const config = {
+                displayModeBar: false,
+                staticPlot: false
+            };
+
+            Plotly.newPlot(elementId, [trace, diagonal], layout, config);
+        }
+
+        // Sample data for visualizations (replace with actual data)
+        const modelData = {
+            'nn': {
+                cm: [[920, 30], [50, 900]],  // [TP, FP], [FN, TN]
+                roc: {
+                    fpr: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+                    tpr: [0, 0.2, 0.4, 0.6, 0.8, 0.9, 0.95, 0.97, 0.98, 0.99, 1]
+                }
+            },
+            'xgb': {
+                cm: [[910, 40], [60, 890]],  // [TP, FP], [FN, TN]
+                roc: {
+                    fpr: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+                    tpr: [0, 0.2, 0.4, 0.6, 0.8, 0.9, 0.94, 0.96, 0.97, 0.98, 1]
+                }
+            },
+            'stack': {
+                cm: [[905, 45], [65, 885]],  // [TP, FP], [FN, TN]
+                roc: {
+                    fpr: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+                    tpr: [0, 0.2, 0.4, 0.6, 0.8, 0.9, 0.93, 0.95, 0.96, 0.97, 1]
+                }
+            },
+            'etc': {
+                cm: [[900, 50], [70, 880]],  // [TP, FP], [FN, TN]
+                roc: {
+                    fpr: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+                    tpr: [0, 0.2, 0.4, 0.6, 0.8, 0.9, 0.92, 0.94, 0.95, 0.96, 1]
+                }
+            },
+            'rf': {
+                cm: [[890, 60], [80, 870]],  // [TP, FP], [FN, TN]
+                roc: {
+                    fpr: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+                    tpr: [0, 0.2, 0.4, 0.6, 0.8, 0.9, 0.91, 0.93, 0.94, 0.95, 1]
+                }
+            },
+            'svm': {
+                cm: [[850, 100], [120, 830]],  // [TP, FP], [FN, TN]
+                roc: {
+                    fpr: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+                    tpr: [0, 0.2, 0.4, 0.6, 0.8, 0.85, 0.88, 0.9, 0.92, 0.93, 1]
+                }
+            }
+        };
+
+        // Create plots for each model
+        Object.entries(modelData).forEach(([model, data]) => {
+            createConfusionMatrix(`${model}-cm`, data.cm);
+            createROCCurve(`${model}-roc`, data.roc);
+        });
+    </script>
+</body>
+</html> 

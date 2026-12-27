@@ -8,14 +8,22 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(BASE_DIR)
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000')
-BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:5000')
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000').rstrip('/')
+BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:5000').rstrip('/')
 PORT = int(os.getenv('PORT', 3000))
+
+TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
+if not os.path.isdir(TEMPLATE_DIR):
+    TEMPLATE_DIR = os.path.join(PROJECT_ROOT, 'templates')
+
+STATIC_DIR = os.path.join(BASE_DIR, 'static')
+if not os.path.isdir(STATIC_DIR):
+    STATIC_DIR = os.path.join(PROJECT_ROOT, 'static')
 
 app = Flask(
     __name__,
-    template_folder=os.path.join(PROJECT_ROOT, 'templates'),
-    static_folder=os.path.join(PROJECT_ROOT, 'static'),
+    template_folder=TEMPLATE_DIR,
+    static_folder=STATIC_DIR,
 )
 
 
