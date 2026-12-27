@@ -51,7 +51,9 @@ def ml_flow_diagram():
 def proxy_api(subpath):
     """Forward /api/* requests to the backend service so a single tunnel serves both UI and API."""
     target_url = f"{BACKEND_URL}/api/{subpath}"
-    headers = {k: v for k, v in request.headers if k.lower() not in ('host', 'content-length')}
+    headers = {}
+    if request.content_type:
+        headers['Content-Type'] = request.content_type
     try:
         resp = requests.request(
             method=request.method,
@@ -59,7 +61,6 @@ def proxy_api(subpath):
             headers=headers,
             params=request.args,
             data=request.get_data(),
-            cookies=request.cookies,
             allow_redirects=False,
             timeout=120,
         )
