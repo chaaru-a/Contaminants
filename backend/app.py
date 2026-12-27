@@ -137,6 +137,7 @@ def index():
 
 
 @app.route('/health', methods=['GET'])
+@app.route('/api/health', methods=['GET'])
 def health():
     return jsonify({
         'status': 'ok',
@@ -149,6 +150,7 @@ def health():
 
 
 @app.route('/api/predict', methods=['POST'])
+@app.route('/predict', methods=['POST'])
 def predict():
     if model_weights is None:
         return jsonify({'error': 'Model weights not loaded properly. Please check server logs.'}), 500
@@ -243,6 +245,7 @@ def predict():
 
 
 @app.route('/api/export', methods=['POST'])
+@app.route('/export', methods=['POST'])
 def export_results():
     data = request.get_json(silent=True) or {}
     tables = data.get('tables', [])
