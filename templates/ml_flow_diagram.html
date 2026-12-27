@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Flow Diagram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+        }
+        .image-container {
+            width: 100%;
+            max-height: 80vh;
+            overflow: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+        .flow-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        /* Custom scrollbar styling */
+        .image-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .image-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .image-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        .image-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-brain text-blue-300 text-2xl mr-2"></i>
+                    <span class="text-xl font-bold text-white">Machine Learning Flow</span>
+                </div>
+                <a href="/" class="text-white hover:text-blue-200 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </nav>
+    <div class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-8 flex flex-col items-center">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <i class="fas fa-diagram-project text-blue-500 mr-3"></i>
+                Machine Learning Flow Diagram
+            </h1>
+            <div class="w-full">
+                <div class="image-container">
+                    <img src="/static/FlowDiagram.jpg" alt="Machine Learning Flow Diagram" class="flow-image">
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer class="gradient-bg shadow-lg mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <p class="text-center text-teal-100">© 2024 Contaminant Detection MWS System. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

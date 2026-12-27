@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contaminant Detection System - MWS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+        }
+        .hover-gradient {
+            background: linear-gradient(135deg, #2c5282 0%, #4299e1 100%);
+        }
+        .hover-gradient:hover {
+            background: linear-gradient(135deg, #4299e1 0%, #63b3ed 100%);
+        }
+        .feature-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1);
+        }
+        .feature-icon {
+            transition: transform 0.3s ease;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            position: relative;
+            width: 80%;
+            max-width: 1200px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .close-button {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+        .modal-image {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+    </style>
+    <script>
+        function openVideoModal() {
+            document.getElementById('videoModal').classList.remove('hidden');
+            // Play the video when modal opens
+            document.getElementById('techVideo').play();
+        }
+
+        function closeVideoModal() {
+            document.getElementById('videoModal').classList.add('hidden');
+            // Pause and reset the video when modal closes
+            const video = document.getElementById('techVideo');
+            video.pause();
+            video.currentTime = 0;
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-microscope text-teal-300 text-2xl mr-2"></i>
+                    <span class="text-xl font-bold text-white">Contaminant Detection MWS</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">Microwave Sensing Contaminant Detection</h1>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Upload your data files for advanced machine learning-based contaminant detection using microwave sensing technology.
+                Our system analyzes patterns in microwave signals to identify potential contaminants with high accuracy.
+            </p>
+        </div>
+
+        <div class="bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-lg w-full max-w-2xl mx-auto border-2 border-dashed border-teal-200">
+            <form id="uploadForm" enctype="multipart/form-data" method="post" action="{{ backend_url }}/api/predict" class="space-y-6">
+                <div class="text-center mb-4">
+                    <i class="fas fa-cloud-upload-alt text-4xl text-teal-500 mb-4"></i>
+                    <h2 class="text-xl font-semibold text-gray-800">Upload Your Data</h2>
+                    <p class="text-sm text-gray-500 mt-2">Supported formats: CSV, Excel, ZIP</p>
+                </div>
+
+                <input type="file" name="file" accept=".csv,.xlsx,.zip" required 
+                       class="block w-full text-sm text-gray-500
+                              file:mr-4 file:py-2 file:px-4
+                              file:rounded-full file:border-0
+                              file:text-sm file:font-semibold
+                              file:bg-teal-50 file:text-teal-700
+                              hover:file:bg-teal-100" />
+                
+                <button type="submit"
+                        class="w-full hover-gradient text-white font-bold py-3 px-6 rounded-full transition duration-300 flex items-center justify-center">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    Analyze and Predict
+                </button>
+            </form>
+        </div>
+
+        <!-- Features Section -->
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <a href="javascript:void(0)" onclick="openVideoModal()" class="feature-card bg-white/90 backdrop-blur-sm p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 border-t-4 border-teal-500">
+                <div class="feature-icon text-teal-500 mb-4">
+                    <i class="fas fa-microchip text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2 text-gray-800">Advanced MWS Technology</h3>
+                <p class="text-gray-600">Utilizing state-of-the-art microwave sensing for precise contaminant detection.</p>
+                <div class="mt-4 text-teal-500 text-sm flex items-center">
+                    Watch Video
+                    <i class="fas fa-play-circle ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/ml-flow-diagram" class="feature-card bg-white/90 backdrop-blur-sm p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 border-t-4 border-blue-500">
+                <div class="feature-icon text-blue-500 mb-4">
+                    <i class="fas fa-brain text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2 text-gray-800">Machine Learning</h3>
+                <p class="text-gray-600">Powered by sophisticated ML algorithms for accurate pattern recognition.</p>
+                <div class="mt-4 text-blue-500 text-sm flex items-center">
+                    View Flow Diagram
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/detailed-analysis" class="feature-card bg-white/90 backdrop-blur-sm p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 border-t-4 border-indigo-500">
+                <div class="feature-icon text-indigo-500 mb-4">
+                    <i class="fas fa-chart-bar text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2 text-gray-800">Detailed Analysis</h3>
+                <p class="text-gray-600">Comprehensive results and insights for informed decision-making.</p>
+                <div class="mt-4 text-indigo-500 text-sm flex items-center">
+                    View Analysis
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white p-4 rounded-lg max-w-4xl w-full mx-4 relative">
+            <button onclick="closeVideoModal()" class="absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="relative pt-[56.25%]">
+                <video id="techVideo" class="absolute top-0 left-0 w-full h-full rounded-lg" controls autoplay>
+                    <source src="/static/microwave_data_generation.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flow Diagram Modal -->
+    <div id="flowDiagramModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white p-4 rounded-lg max-w-5xl w-full mx-4 relative">
+            <button onclick="closeFlowDiagramModal()" class="absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="relative overflow-auto max-h-[80vh]">
+                <img src="/static/FlowDiagram.jpg" 
+                     alt="Machine Learning Flow Diagram" 
+                     class="w-full h-auto rounded-lg"
+                     style="object-fit: contain;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg shadow-lg mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <p class="text-center text-teal-100">© 2024 Contaminant Detection MWS System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function showVideo() {
+            document.getElementById('videoModal').classList.add('active');
+        }
+
+        function hideVideo() {
+            document.getElementById('videoModal').classList.remove('active');
+            // Pause the video when closing
+            const video = document.querySelector('video');
+            video.pause();
+        }
+
+        function openFlowDiagramModal() {
+            document.getElementById('flowDiagramModal').classList.remove('hidden');
+        }
+
+        function closeFlowDiagramModal() {
+            document.getElementById('flowDiagramModal').classList.add('hidden');
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('videoModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideVideo();
+            }
+        });
+
+        document.getElementById('flowDiagramModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeFlowDiagramModal();
+            }
+        });
+
+        // Submit upload to the separate Backend API service
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+
+            try {
+                const response = await fetch('{{ backend_url }}/api/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    alert(data.error || 'Prediction failed.');
+                    return;
+                }
+                sessionStorage.setItem('predictionTables', JSON.stringify(data.tables_html || []));
+                window.location.href = '/results';
+            } catch (err) {
+                console.error('Upload error:', err);
+                alert('Failed to connect to backend service at {{ backend_url }}.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+    </script>
+</body>
+</html>
