@@ -69,8 +69,10 @@
     <script>
         function openVideoModal() {
             document.getElementById('videoModal').classList.remove('hidden');
-            // Play the video when modal opens
-            document.getElementById('techVideo').play();
+            const video = document.getElementById('techVideo');
+            video.muted = false;
+            video.volume = 1.0;
+            video.play().catch(() => {});
         }
 
         function closeVideoModal() {
