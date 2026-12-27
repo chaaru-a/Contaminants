@@ -52,18 +52,24 @@ def proxy_api(subpath):
     """Forward /api/* requests to the backend service so a single tunnel serves both UI and API."""
     target_url = f"{BACKEND_URL}/api/{subpath}"
     headers = {k: v for k, v in request.headers if k.lower() not in ('host', 'content-length')}
-    resp = requests.request(
-        method=request.method,
-        url=target_url,
-        headers=headers,
-        params=request.args,
-        data=request.get_data(),
-        cookies=request.cookies,
-        allow_redirects=False,
-        timeout=120,
-    )
+    try:
+        resp = requests.request(
+            method=request.method,
+            url=target_url,
+            headers=headers,
+            params=request.args,
+            data=request.get_data(),
+            cookies=request.cookies,
+            allow_redirects=False,
+            timeout=120,
+        )
+    except requests.RequestException as e:
+        return {'error': f'Backend unreachable at {BACKEND_URL}: {e}'}, 502
+
     excluded_headers = {'content-encoding', 'content-length', 'transfer-encoding', 'connection'}
     response_headers = [(k, v) for k, v in resp.raw.headers.items() if k.lower() not in excluded_headers]
+    if resp.status_code >= 400 and 'application/json' not in resp.headers.get('content-type', ''):
+        return {'error': f'Backend at {target_url} returned HTTP {resp.status_code}. Check BACKEND_URL in Vercel env vars.'}, resp.status_code
     return Response(resp.content, resp.status_code, response_headers)
 
 
